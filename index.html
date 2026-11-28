@@ -75,6 +75,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .prog{height:14px;background:#eadfcd;border-radius:7px;overflow:hidden;margin:4px 0 10px}.prog i{display:block;height:100%;background:var(--accent2);transition:width .3s}
 .pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);font-size:calc(90px*var(--fs));opacity:0;pointer-events:none;transition:all .35s}
 .pop.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.fsz{margin-top:18px;text-align:center}.fsz b{font-size:calc(21px*var(--fs))}.fsz .lvl button.on{border-color:var(--accent);background:#ffe9d9;color:#a2441a}
 .set{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .set button{flex:1;min-width:140px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px;font-weight:700;min-height:58px}
 /* 絵で見る遊び方 */
@@ -183,8 +184,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 (function(){
 const $=s=>document.querySelector(s),app=$('#app');
 // ---------- 保存（この端末の中だけ） ----------
-let D={fs:1.1,snd:true,bgm:true,voice:true,talk:true,lv2:{},best:{},total:0,days:{},lvl:{},seen:{}};
+let D={fs:1,snd:true,bgm:true,voice:true,talk:true,lv2:{},best:{},total:0,days:{},lvl:{},seen:{}};
 try{const v=JSON.parse(localStorage.getItem('nonbiri_v3'));if(v)D={...D,...v}}catch(e){}
+Object.assign(D,{snd:true,bgm:true,voice:true,talk:true,cmode:'family',famOff:{}});if(D.fs!==1.3)D.fs=1;
 const save=()=>{try{localStorage.setItem('nonbiri_v3',JSON.stringify(D))}catch(e){}};
 const dkey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,today=()=>dkey(new Date());
 function played(){const t=today();D.days[t]=(D.days[t]||0)+1;const ks=Object.keys(D.days);if(ks.length>90)delete D.days[ks[0]];save()}
@@ -421,10 +423,9 @@ function home(){
   <div class="rank"><div class="rs">${r[1]}</div><div style="flex:1"><b>あなたの段位</b><div class="nx">集めた星 ★${D.total}${nx?` ・ あと ${nx[0]-D.total} 個で ${nx[1]}`:' ・ 最高位です'}</div>${nx?`<div class="gb"><i style="width:${(D.total-r[0])/(nx[0]-r[0])*100}%"></i></div>`:''}</div></div>
   <div class="today">今日あそんだ回数：<span class="big">${t}</span> 回${sk>1?`　（${sk}日 連続）`:''}</div>
   <div class="tiles">${GAMES.map(g=>`<button class="tile" data-g="${g.id}"><div class="ic">${g.ic}</div><div><b>${g.name}</b><span>${g.desc}</span></div></button>`).join('')}</div>
-  <div class="set"><button id="fs">文字：${D.fs>=1.3?'とても大きい':D.fs>=1.1?'大きい':'ふつう'}</button><button id="snd">効果音：${D.snd?'あり':'なし'}</button><button id="bg">BGM：${D.bgm?'あり':'なし'}</button><button id="vc">説明の声：${D.voice?'あり':'なし'}</button><button id="tk">キャラのおしゃべり：${D.talk?'あり':'なし'}</button><button id="pc">キャラの設定</button>${STAND?'':'<button id="ih">📲 ホーム画面に置く</button>'}</div>`;
+  <div class="fsz"><b>文字の大きさ</b><div class="lvl c2"><button id="fsS" class="${D.fs<1.3?'on':''}">${D.fs<1.3?'✓ ':''}<span>ふつうの 文字</span></button><button id="fsL" class="${D.fs>=1.3?'on':''}">${D.fs>=1.3?'✓ ':''}<span style="font-size:1.15em">大きい 文字</span></button></div></div></div>`;
   app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{sSel();intro(GAMES.find(g=>g.id===b.dataset.g))});
-  $('#fs').onclick=()=>{D.fs=D.fs>=1.3?1:D.fs>=1.1?1.3:1.1;setFs();save();home()};
-  $('#snd').onclick=()=>{D.snd=!D.snd;save();sTap();home()};$('#bg').onclick=()=>{D.bgm=!D.bgm;save();if(D.bgm)bgm('home');else bgmStop();home()};$('#tk').onclick=()=>{D.talk=!D.talk;save();home()};$('#pc').onclick=()=>{photoScreen();scrollTo(0,0)};if($('#ih'))$('#ih').onclick=()=>{sTap();insGuide()};$('#vc').onclick=()=>{D.voice=!D.voice;save();if(D.voice)speak('説明を声で読み上げます');home()};
+  $('#fsS').onclick=()=>{sTap();D.fs=1;setFs();save();home()};$('#fsL').onclick=()=>{sTap();D.fs=1.3;setFs();save();home()};
   scrollTo(0,0);
 }
 let CUR=null;
@@ -621,8 +622,7 @@ const ILL={
  ios26:[
   ()=>SV(PAGE+`<rect x="0" y="140" width="300" height="50" fill="#f2f2f4"/><circle cx="30" cy="165" r="18" fill="#fff"/><text x="30" y="173" font-size="24" text-anchor="middle" fill="#333">‹</text><rect x="58" y="148" width="180" height="34" rx="17" fill="#fff"/><text x="148" y="171" font-size="14" text-anchor="middle" fill="#666">github.io</text>`+PULSE(268,165,19)+`<g fill="#333"><circle cx="259" cy="165" r="3"/><circle cx="268" cy="165" r="3"/><circle cx="277" cy="165" r="3"/></g>`+FING(268,128,'👇','ifd')),
   ()=>SV(PAGE+`<rect x="110" y="8" width="180" height="172" rx="16" fill="#f7f7f9" stroke="#ddd"/><text x="126" y="44" font-size="16" fill="#333">ブックマークに追加</text><rect x="118" y="64" width="164" height="42" rx="10" fill="#ffe2cf" stroke="#ff7a2f" stroke-width="4"/><text x="132" y="92" font-size="18" font-weight="900" fill="#333">共有</text>`+SHARE(256,86,'#333')+`<text x="126" y="140" font-size="16" fill="#333">新規タブ</text>`+FING(80,98,'👉','ifr')),
-  ()=>SV(`<rect width="300" height="190" fill="#e9e9ee"/>`+[0,1,2,3].map(k=>`<circle cx="${50+k*67}" cy="36" r="22" fill="#${['7ec8f2','8fd88f','f2b35e','c9a6f0'][k]}"/>`).join('')+`<rect x="40" y="74" width="220" height="38" rx="9" fill="#f3f3f3"/><text x="54" y="99" font-size="17" fill="#333">コピー</text><rect x="40" y="118" width="220" height="38" rx="9" fill="#ffe2cf" stroke="#ff7a2f" stroke-width="4"/><text x="54" y="143" font-size="17" font-weight="900" fill="#333">その他</text><g fill="#333"><circle cx="222" cy="137" r="2.6"/><circle cx="230" cy="137" r="2.6"/><circle cx="238" cy="137" r="2.6"/></g>`+FING(272,140,'👈','ifl')),
-  ()=>SV(`<rect width="300" height="190" fill="#e9e9ee"/>`+ROWS(['ブックマークを追加','ホーム画面に追加','ページを検索'],1)+FING(272,86,'👈','ifl')),
+  ()=>SV(`<rect width="300" height="190" fill="#e9e9ee"/>`+[0,1,2,3].map(k=>`<circle cx="${50+k*67}" cy="30" r="20" fill="#${['7ec8f2','8fd88f','f2b35e','c9a6f0'][k]}"/>`).join('')+`<rect x="40" y="60" width="220" height="34" rx="9" fill="#f3f3f3"/><text x="54" y="83" font-size="16" fill="#333">コピー</text><rect x="40" y="100" width="220" height="40" rx="9" fill="#ffe2cf" stroke="#ff7a2f" stroke-width="4"/><text x="54" y="126" font-size="17" font-weight="900" fill="#333">ホーム画面に追加</text><g stroke="#333" stroke-width="2.5" fill="none"><rect x="226" y="109" width="22" height="22" rx="5"/><path d="M237 114v12M231 120h12"/></g><rect x="40" y="146" width="220" height="34" rx="9" fill="#f3f3f3" stroke="#bbb" stroke-dasharray="5 4" stroke-width="2"/><text x="54" y="169" font-size="15" fill="#666">その他（出ないときは ここ）</text>`+FING(272,128,'👈','ifl')),
   ()=>ILL.ios[2]()
  ],
  and:[
@@ -637,8 +637,7 @@ const TXT={
       '右上の <b>「追加」</b> を タッチしたら 完了です！'],
  ios26:['画面の 右下に ある <b>「…」</b>（点が 3つの ボタン）を タッチします。',
       '出てきた中から <b>「共有」</b> を タッチします。',
-      '下のほうの <b>「その他」</b> を タッチします。',
-      '一覧を 上に ずらして、<b>「ホーム画面に追加」</b> を タッチします。',
+      '一覧を 上に ずらして、<b>「ホーム画面に追加」</b> を タッチします。<small>見つからないときは「その他」を タッチすると 出てきます</small>',
       '右上の <b>「追加」</b> を タッチしたら 完了です！<small>「Webアプリとして開く」は オンのままで 大丈夫です</small>'],
  and:['画面の 右上に ある <b>「⋮」</b>（たての点 3つ）を タッチします。',
       '出てきた一覧から <b>「ホーム画面に追加」</b> または <b>「アプリをインストール」</b> を タッチします。',
